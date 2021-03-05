@@ -149,11 +149,11 @@ AB_OTA_UPDATER := true
 # Full A/B partiton update set
 # AB_OTA_PARTITIONS := xbl rpm tz hyp pmic modem abl boot keymaster cmnlib cmnlib64 system bluetooth
 # Subset A/B partitions for Android-only image update
-    ifeq ($(ENABLE_VENDOR_IMAGE), true)
-      AB_OTA_PARTITIONS ?= boot system vendor
-    else
-      AB_OTA_PARTITIONS ?= boot system
-    endif
+  ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
+    AB_OTA_PARTITIONS ?= boot system vendor product vbmeta_system
+  else
+    AB_OTA_PARTITIONS ?= boot system vendor
+  endif
 else
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
@@ -208,6 +208,10 @@ else
 endif
 
 TARGET_USERIMAGES_USE_EXT4 := true
+ifeq ($(TARGET_KERNEL_VERSION), 4.19)
+  TARGET_USERIMAGES_USE_F2FS := true
+  BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
+endif
 BOARD_PERSISTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_BOOTIMAGE_PARTITION_SIZE := 0x02000000
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 1971322880
