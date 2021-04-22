@@ -227,9 +227,9 @@ DEVICE_MANIFEST_FILE := device/qcom/msm8937_32/manifest.xml
 ifeq ($(strip $(SHIPPING_API_LEVEL)), 30)
     DEVICE_MANIFEST_FILE += device/qcom/msm8937_32/manifest_target_level_5.xml
 else ifeq ($(strip $(SHIPPING_API_LEVEL)), 29)
-    DEVICE_MANIFEST_FILE += device/qcom/msm8937_32go/manifest_target_level_4.xml
+    DEVICE_MANIFEST_FILE += device/qcom/msm8937_32/manifest_target_level_4.xml
 else
-    DEVICE_MANIFEST_FILE += device/qcom/msm8937_32go/manifest_target_level_3.xml
+    DEVICE_MANIFEST_FILE += device/qcom/msm8937_32/manifest_target_level_3.xml
 endif
 DEVICE_MATRIX_FILE   := device/qcom/common/compatibility_matrix.xml
 DEVICE_FRAMEWORK_MANIFEST_FILE := device/qcom/msm8937_32/framework_manifest.xml
