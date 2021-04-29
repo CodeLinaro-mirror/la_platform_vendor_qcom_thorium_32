@@ -87,8 +87,6 @@ BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
 
 -include $(QCPATH)/common/msm8937_32/BoardConfigVendor.mk
 TARGET_COMPILE_WITH_MSM_KERNEL := true
-#Enable appended dtb
-TARGET_KERNEL_APPEND_DTB := true
 
 #TODO: Fix-me: Setting TARGET_HAVE_HDMI_OUT to false
 # to get rid of compilation error.
@@ -341,10 +339,15 @@ ifneq ($(TARGET_USES_AOSP),true)
 endif
 
 FEATURE_QCRIL_UIM_SAP_SERVER_MODE := true
-
 PMIC_QG_SUPPORT := true
 
-ifeq ($(BOARD_KERNEL_SEPARATED_DTBO), true)
+#TARGET_KERNEL_APPEND_DTB handling
+ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
+TARGET_KERNEL_APPEND_DTB := false
+else
+TARGET_KERNEL_APPEND_DTB := true
+endif
+
 # Set Header version for bootimage
 ifneq ($(strip $(TARGET_KERNEL_APPEND_DTB)),true)
 #Enable dtb in boot image and Set Header version
@@ -353,9 +356,7 @@ BOARD_BOOTIMG_HEADER_VERSION := 2
 else
 BOARD_BOOTIMG_HEADER_VERSION := 1
 endif
-
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
-endif
 
 #################################################################################
 # This is the End of BoardConfig.mk file.
