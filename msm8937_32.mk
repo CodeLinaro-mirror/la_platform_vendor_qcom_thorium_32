@@ -15,7 +15,7 @@ endif
 ifeq ($(TARGET_KERNEL_VERSION), 4.9)
 SHIPPING_API_LEVEL := 28
 else
-SHIPPING_API_LEVEL := 29
+SHIPPING_API_LEVEL := 30
 endif
 
 ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),30))
@@ -232,11 +232,15 @@ KERNEL_MODULES_OUT := out/target/product/$(PRODUCT_NAME)/$(KERNEL_MODULES_INSTAL
                      com.qti.dpmframework
 
 DEVICE_MANIFEST_FILE := device/qcom/msm8937_32/manifest.xml
-ifeq ($(SHIPPING_API_LEVEL),29)
+ifeq ($(strip $(SHIPPING_API_LEVEL)), 30)
+     DEVICE_MANIFEST_FILE += device/qcom/msm8937_32/manifest_target_level_5.xml
+else ifeq ($(SHIPPING_API_LEVEL),29)
     DEVICE_MANIFEST_FILE += device/qcom/msm8937_32/manifest_target_level_4.xml
 else
     DEVICE_MANIFEST_FILE += device/qcom/msm8937_32/manifest_target_level_3.xml
 endif
+
+
 DEVICE_MATRIX_FILE   := device/qcom/common/compatibility_matrix.xml
 DEVICE_FRAMEWORK_MANIFEST_FILE := device/qcom/msm8937_32/framework_manifest.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
