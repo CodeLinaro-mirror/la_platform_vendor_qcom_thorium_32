@@ -18,6 +18,11 @@ else
 SHIPPING_API_LEVEL := 29
 endif
 
+ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),30))
+# Enable incremental FS feature
+PRODUCT_PROPERTY_OVERRIDES += ro.incremental.enable=1
+endif
+
 #### Turning BOARD_DYNAMIC_PARTITION_ENABLE flag to TRUE will enable dynamic partition/super image creation.
 # Enable Dynamic partitions only for Q new launch devices and beyond.
 ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),29))
@@ -81,8 +86,10 @@ PRODUCT_PROPERTY_OVERRIDES += ro.control_privapp_permissions=enforce
 ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
 # Enable product partition
 PRODUCT_BUILD_PRODUCT_IMAGE := true
+# Enable System_ext
+PRODUCT_BUILD_SYSTEM_EXT_IMAGE := true
 # enable vbmeta_system
-BOARD_AVB_VBMETA_SYSTEM := system product
+BOARD_AVB_VBMETA_SYSTEM := system product system_ext
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
@@ -108,6 +115,11 @@ ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),29))
       FILESYSTEM_TYPE_vendor=ext4 \
       POSTINSTALL_OPTIONAL_vendor=true
  endif
+endif
+
+# Include mainline components
+ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),29))
+  PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := true
 endif
 
 TARGET_USES_AOSP := false
