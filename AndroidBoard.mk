@@ -35,9 +35,9 @@ endif
 #----------------------------------------------------------------------
 ifeq ($(TARGET_KERNEL_VERSION), 4.19)
    ifeq ($(TARGET_BUILD_VARIANT),user)
-      KERNEL_DEFCONFIG := vendor/msm8937-perf_defconfig
+      KERNEL_DEFCONFIG ?= vendor/msm8937-perf_defconfig
    else
-      KERNEL_DEFCONFIG := vendor/msm8937_defconfig
+      KERNEL_DEFCONFIG ?= vendor/msm8937_defconfig
    endif
    include device/qcom/kernelscripts/kernel_definitions.mk
 else
@@ -142,6 +142,16 @@ else
     endif
 endif
 LOCAL_MODULE_PATH  := $(TARGET_OUT_VENDOR_ETC)
+include $(BUILD_PREBUILT)
+endif
+
+ifeq ($(TARGET_KERNEL_VERSION),$(filter $(TARGET_KERNEL_VERSION),4.19))
+include $(CLEAR_VARS)
+LOCAL_MODULE       := init.qti.dcvs.sh
+LOCAL_MODULE_TAGS  := optional
+LOCAL_MODULE_CLASS := ETC
+LOCAL_SRC_FILES    := $(LOCAL_MODULE)
+LOCAL_MODULE_PATH  := $(TARGET_OUT_VENDOR_EXECUTABLES)
 include $(BUILD_PREBUILT)
 endif
 

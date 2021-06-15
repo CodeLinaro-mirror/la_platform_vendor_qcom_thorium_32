@@ -45,9 +45,16 @@ else
   TARGET_COPY_OUT_PRODUCT := product
   BOARD_USES_PRODUCTIMAGE := true
   BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+  # System_ext support
+  TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+  BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
   # Define the Dynamic Partition sizes and groups.
   ifeq ($(ENABLE_AB), true)
-    BOARD_SUPER_PARTITION_SIZE := 12884901888
+       ifeq ($(ENABLE_VIRTUAL_AB), true)
+           BOARD_SUPER_PARTITION_SIZE := 5318967296
+       else
+           BOARD_SUPER_PARTITION_SIZE := 12884901888
+       endif
   else
     BOARD_SUPER_PARTITION_SIZE := 5318967296
   endif
@@ -57,7 +64,7 @@ else
   endif
   BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
   BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 5314772992
-  BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system product vendor
+  BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system product vendor system_ext
   BOARD_EXT4_SHARE_DUP_BLOCKS := true
   BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
   # Metadata partition (applicable only for new launches)
@@ -87,8 +94,6 @@ BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
 
 -include $(QCPATH)/common/msm8937_32/BoardConfigVendor.mk
 TARGET_COMPILE_WITH_MSM_KERNEL := true
-#Enable appended dtb
-TARGET_KERNEL_APPEND_DTB := true
 
 #TODO: Fix-me: Setting TARGET_HAVE_HDMI_OUT to false
 # to get rid of compilation error.
@@ -150,7 +155,7 @@ AB_OTA_UPDATER := true
 # AB_OTA_PARTITIONS := xbl rpm tz hyp pmic modem abl boot keymaster cmnlib cmnlib64 system bluetooth
 # Subset A/B partitions for Android-only image update
   ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
-    AB_OTA_PARTITIONS ?= boot system vendor product vbmeta_system
+    AB_OTA_PARTITIONS ?= boot system vendor product vbmeta_system system_ext
   else
     AB_OTA_PARTITIONS ?= boot system vendor
   endif
@@ -214,7 +219,11 @@ ifeq ($(TARGET_KERNEL_VERSION), 4.19)
 endif
 BOARD_PERSISTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_BOOTIMAGE_PARTITION_SIZE := 0x02000000
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 1971322880
+ifeq ($(ENABLE_VIRTUAL_AB), true)
+    BOARD_USERDATAIMAGE_PARTITION_SIZE := 8589934592
+else
+   BOARD_USERDATAIMAGE_PARTITION_SIZE := 1971322880
+endif
 BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
 BOARD_OEMIMAGE_PARTITION_SIZE := 268435456
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
@@ -285,6 +294,12 @@ TARGET_USES_HWC2 := true
 TARGET_USES_GRALLOC1 := true
 TARGET_USES_COLOR_METADATA := true
 
+ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),29))
+TARGET_USES_QTI_MAPPER_2_0 := true
+TARGET_USES_QTI_MAPPER_EXTENSIONS_1_1 := true
+TARGET_USES_GRALLOC4 := true
+endif
+
 #TARGET_RECOVERY_UPDATER_LIBS := librecovery_updater_msm
 TARGET_INIT_VENDOR_LIB := libinit_msm
 TARGET_PLATFORM_DEVICE_BASE := /devices/soc.0/
@@ -335,10 +350,15 @@ ifneq ($(TARGET_USES_AOSP),true)
 endif
 
 FEATURE_QCRIL_UIM_SAP_SERVER_MODE := true
-
 PMIC_QG_SUPPORT := true
 
-ifeq ($(BOARD_KERNEL_SEPARATED_DTBO), true)
+#TARGET_KERNEL_APPEND_DTB handling
+ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
+TARGET_KERNEL_APPEND_DTB := false
+else
+TARGET_KERNEL_APPEND_DTB := true
+endif
+
 # Set Header version for bootimage
 ifneq ($(strip $(TARGET_KERNEL_APPEND_DTB)),true)
 #Enable dtb in boot image and Set Header version
@@ -347,9 +367,7 @@ BOARD_BOOTIMG_HEADER_VERSION := 2
 else
 BOARD_BOOTIMG_HEADER_VERSION := 1
 endif
-
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
-endif
 
 #################################################################################
 # This is the End of BoardConfig.mk file.
