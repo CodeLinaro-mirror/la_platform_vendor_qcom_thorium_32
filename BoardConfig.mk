@@ -122,7 +122,6 @@ TARGET_CPU_SMP := true
 ARCH_ARM_HAVE_TLS_REGISTER := true
 
 TARGET_HARDWARE_3D := false
-TARGET_BOARD_PLATFORM := msm8937
 # This value will be shown on fastboot menu
 TARGET_BOOTLOADER_BOARD_NAME := QC_Reference_Phone
 
@@ -307,8 +306,6 @@ TARGET_PLATFORM_DEVICE_BASE := /devices/soc.0/
 #Add support for firmare upgrade on msm8937
 HAVE_SYNAPTICS_I2C_RMI4_FW_UPGRADE := true
 
-#add suffix variable to uniquely identify the board
-TARGET_BOARD_SUFFIX := _32
 
 #Use dlmalloc instead of jemalloc for mallocs
 #MALLOC_IMPL := dlmalloc
