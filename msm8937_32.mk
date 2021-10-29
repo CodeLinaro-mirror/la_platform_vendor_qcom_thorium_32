@@ -18,6 +18,8 @@ else
 SHIPPING_API_LEVEL := 30
 endif
 
+TARGET_BOARD_PLATFORM := msm8937
+TARGET_BOARD_SUFFIX := _32
 ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),30))
 # Enable incremental FS feature
 PRODUCT_PROPERTY_OVERRIDES += ro.incremental.enable=1
@@ -469,7 +471,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.crypto.volume.filenames_mode = "aes-256-cts"
 endif
 
-PRODUCT_PROPERTY_OVERRIDES += rild.libpath=/system/vendor/lib/libril-qc-qmi-1.so
 PRODUCT_PROPERTY_OVERRIDES += vendor.rild.libpath=/system/vendor/lib/libril-qc-qmi-1.so
 
 ifeq ($(TARGET_HAS_LOW_RAM), true)
