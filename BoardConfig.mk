@@ -64,7 +64,7 @@ else
   endif
   BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
   BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 5314772992
-  BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system product vendor system_ext
+  BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor
   BOARD_EXT4_SHARE_DUP_BLOCKS := true
   BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
   # Metadata partition (applicable only for new launches)
@@ -155,7 +155,7 @@ AB_OTA_UPDATER := true
 # AB_OTA_PARTITIONS := xbl rpm tz hyp pmic modem abl boot keymaster cmnlib cmnlib64 system bluetooth
 # Subset A/B partitions for Android-only image update
   ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
-    AB_OTA_PARTITIONS ?= boot system vendor product vbmeta_system system_ext
+    AB_OTA_PARTITIONS ?= boot vendor
   else
     AB_OTA_PARTITIONS ?= boot system vendor
   endif
@@ -314,11 +314,6 @@ TARGET_BOARD_SUFFIX := _32
 #MALLOC_IMPL := dlmalloc
 MALLOC_SVELTE := true
 
-#Enable HW based full disk encryption
-TARGET_HW_DISK_ENCRYPTION := true
-TARGET_HW_DISK_ENCRYPTION_PERF := true
-TARGET_CRYPTFS_HW_PATH := vendor/qcom/opensource/commonsys/cryptfs_hw
-
 #Enable SSC Feature
 TARGET_USES_SSC := true
 
@@ -373,6 +368,15 @@ BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOTIMG_HEADER_VERSION)
 # This is the End of BoardConfig.mk file.
 # Now, Pickup other split Board.mk files:
 #################################################################################
--include vendor/qcom/defs/board-defs/legacy/*.mk
+# TODO: Relocate the system Board.mk files pickup into qssi lunch, once it is up.
+-include vendor/qcom/defs/board-defs/system/*.mk
+-include vendor/qcom/defs/board-defs/vendor/*.mk
 #################################################################################
-include device/qcom/sepolicy/SEPolicy.mk
+
+#################################################################################
+# This is the End of BoardConfig.mk file.
+# Now, Pickup other split Board.mk files:
+#################################################################################
+-include vendor/qcom/defs/board-defs/legacy/power-vendor-board.mk
+#################################################################################
+include device/qcom/sepolicy_vndr/SEPolicy.mk
