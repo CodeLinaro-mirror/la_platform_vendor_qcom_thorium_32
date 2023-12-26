@@ -10,6 +10,14 @@ else
     $(warning "Unknown kernel")
 endif
 
+#Set Soc Property
+PRODUCT_PROPERTY_OVERRIDES += ro.soc.manufacturer=QTI
+PRODUCT_PROPERTY_OVERRIDES += ro.soc.model=QCM215
+
+# Set API_LEVEL
+BOARD_SHIPPING_API_LEVEL := 30
+BOARD_API_LEVEL := 30
+
 # Retain the earlier default behavior i.e. ota config (dynamic partition was disabled if not set explicitly), so set
 # SHIPPING_API_LEVEL to 28 if it was not set earlier (this is generally set earlier via build.sh per-target)
 ifeq ($(TARGET_KERNEL_VERSION), 4.9)
@@ -129,6 +137,24 @@ ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),29))
   PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := true
 endif
 
+PRODUCT_BUILD_SYSTEM_IMAGE := false
+PRODUCT_BUILD_SYSTEM_OTHER_IMAGE := false
+PRODUCT_BUILD_VENDOR_IMAGE := true
+PRODUCT_BUILD_PRODUCT_IMAGE := false
+PRODUCT_BUILD_SYSTEM_EXT_IMAGE := false
+PRODUCT_BUILD_ODM_IMAGE := false
+ifeq ($(ENABLE_AB), true)
+  PRODUCT_BUILD_CACHE_IMAGE := false
+else
+  PRODUCT_BUILD_CACHE_IMAGE := true
+endif
+PRODUCT_BUILD_RAMDISK_IMAGE := true
+PRODUCT_BUILD_USERDATA_IMAGE := true
+
+# Also, since we're going to skip building the system image, we also skip
+# building the OTA package. We'll build this at a later step.
+TARGET_SKIP_OTA_PACKAGE := true
+
 TARGET_USES_AOSP := false
 TARGET_USES_AOSP_FOR_AUDIO := false
 TARGET_USES_QCOM_BSP := false
@@ -208,10 +234,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
        dalvik.vm.heapminfree=6m \
        dalvik.vm.heapstartsize=14m
 $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
-$(call inherit-product, device/qcom/common/common.mk)
+$(call inherit-product, device/qcom/vendor-common/common.mk)
 
 #Property to enable Swap
 PRODUCT_PROPERTY_OVERRIDES += ro.vendor.qti.config.swap=1
+
+PRODUCT_COPY_FILES += \
+    device/qcom/msm8937_32/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml
 
 PRODUCT_NAME := msm8937_32
 PRODUCT_DEVICE := msm8937_32
@@ -246,7 +275,7 @@ DEVICE_FRAMEWORK_MANIFEST_FILE := device/qcom/msm8937_32/framework_manifest.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
     vendor/qcom/opensource/core-utils/vendor_framework_compatibility_matrix.xml
 ifneq ($(strip $(QCPATH)),)
-    PRODUCT_BOOT_JARS += WfdCommon
+#    PRODUCT_BOOT_JARS += WfdCommon
 #    PRODUCT_BOOT_JARS += oem-services
     PRODUCT_BOOT_JARS += tcmiface
 #    PRODUCT_BOOT_JARS += dpmapi
@@ -476,6 +505,8 @@ ifeq ($(TARGET_HAS_LOW_RAM), true)
 PRODUCT_PROPERTY_OVERRIDES += persist.radio.multisim.config=ssss
 endif
 
+PRODUCT_PROPERTY_OVERRIDES += ro.config.ringtone=Ring_Synth_04.ogg
+
 ifeq ($(ENABLE_AB),true)
 #A/B related packages
 PRODUCT_PACKAGES += update_engine \
@@ -540,5 +571,12 @@ endif
 # This is the End of target.mk file.
 # Now, Pickup other split product.mk files:
 ###################################################################################
-$(call inherit-product-if-exists, vendor/qcom/defs/product-defs/legacy/*.mk)
+# TODO: Relocate the system product.mk files pickup into qssi lunch, once it is up.
+$(call inherit-product-if-exists, vendor/qcom/defs/product-defs/system/*.mk)
+$(call inherit-product-if-exists, vendor/qcom/defs/product-defs/vendor/*.mk)
+###################################################################################
+
+###################################################################################
+$(call inherit-product-if-exists, vendor/qcom/defs/product-defs/legacy/power-vendor-product.mk)
+$(call inherit-product-if-exists, vendor/qcom/defs/product-defs/legacy/telephony-vendor-product.mk)
 ###################################################################################
