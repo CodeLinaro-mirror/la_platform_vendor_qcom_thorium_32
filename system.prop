@@ -131,7 +131,7 @@ ro.fm.transmitter=false
 ro.config.max_starting_bg=8
 
 #property to enable user to access Google WFD settings
-persist.debug.wfd.enable=1
+persist.debug.wfd.enable=0
 #propery to enable VDS WFD solution
 persist.hwc.enable_vds=1
 
@@ -182,3 +182,10 @@ persist.camera.privapp.list=org.codeaurora.snapcam
 
 #set cutoff voltage to 3400mV
 ro.cutoff_voltage_mv=3400
+
+#Disable IOP
+ro.vendor.qti.sys.fw.bg_apps_limit=4
+vendor.iop.enable_uxe=0
+vendor.perf.iop_v3.enable=false
+persist.rcs.supported=0
+vendor.perf.workloadclassifier.enable=false
