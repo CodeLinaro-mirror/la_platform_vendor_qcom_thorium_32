@@ -162,6 +162,10 @@ TARGET_USES_QCOM_BSP := false
 
 #1G ddr iot project variant flag
 TARGET_1G_DDR_RAM := true
+WIDEVINE_ENABLE := false
+TARGET_HAS_LOW_RAM := true
+ENABLE_WIDEVINE_DRM := false
+TARGET_NOT_SUPPORT_VULKAN :=true
 
 ifeq ($(TARGET_USES_AOSP),true)
 TARGET_DISABLE_DASH := true
