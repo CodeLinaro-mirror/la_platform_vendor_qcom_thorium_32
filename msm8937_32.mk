@@ -247,9 +247,6 @@ $(call inherit-product, device/qcom/vendor-common/common.mk)
 #Property to enable Swap
 PRODUCT_PROPERTY_OVERRIDES += ro.vendor.qti.config.swap=1
 
-PRODUCT_COPY_FILES += \
-    device/qcom/msm8937_32/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml
-
 PRODUCT_NAME := msm8937_32
 PRODUCT_DEVICE := msm8937_32
 
